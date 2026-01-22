@@ -32,13 +32,13 @@ func maximum(data []int) int {
 	if len(data) == 0 {
 		return 0 // Возвращаем 0 для пустого слайса
 	}
-	max := data[0]
+	maxChunk := data[0]
 	for _, v := range data {
-		if v > max {
-			max = v
+		if v > maxChunk {
+			maxChunk = v
 		}
 	}
-	return max
+	return maxChunk
 }
 
 // maxChunks returns the maximum number of elements in a chunks.
@@ -52,16 +52,16 @@ func maxChunks(data []int) int {
 	var wg sync.WaitGroup
 
 	for i := 0; i < CHUNKS; i++ {
+		start := i * chunkSize
+		end := start + chunkSize
+		if i == CHUNKS-1 { // Последний чанк может быть больше, если размер не делится нацело
+			end = len(data)
+		}
 		wg.Add(1)
-		go func(i int) {
+		go func(data []int) {
 			defer wg.Done()
-			start := i * chunkSize
-			end := start + chunkSize
-			if i == CHUNKS-1 { // Последний чанк может быть больше, если размер не делится нацело
-				end = len(data)
-			}
-			results[i] = maximum(data[start:end])
-		}(i)
+			results[i] = maximum(data)
+		}(data[start:end])
 	}
 	wg.Wait()
 	return maximum(results)
